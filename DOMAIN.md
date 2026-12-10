@@ -16,3 +16,24 @@
 - 多个容器都合规时显示选项，保留各自来源。
 - 补丁发布引起的变化可获得逐条差异，引发复核的旧咨询单照常保留。
 - 旧版本恢复后仍会应用正在生效的纠正事件。
+
+## 退押票
+
+投放咨询只标出头一条规则：同一街区连报十二个 `tin lid` 规则时，`find-disposal-container`
+仅把首条记入 `match_ids`，其余以 `collapsed_match_ids` 引用，避免把重复来源当成多个容器。
+咨询结果确认后即可开退押票：居民拿投放单登记，每件退押两元，站里只余两元。
+
+- `register-disposal-slip` 登记投放单：`slip`、`household`、`region`、`material`、
+  `composition`（`whole` 整退一件或 `split` 拆退罐和盖）、`departing`（今天搬走）、
+  `claim_today`。登记单按街区排队，`next-disposal-slip` 读队首。
+- `issue-deposit-ticket` 按投放单开票，`returns` 列出本次交回的件。拆退必须
+  `returns:["can"]` 先退罐，再 `returns:["lid"]` 交整件；只兑还能拼回原单的件，
+  已兑过的件不再重复计价（`reassembly_impossible`）。
+- 开票时服务决定当天兑付：默认首户（`departing`）保当天全兑（`guarantee_first`），
+  其余户留一件押金给下一户当天领（`reserve_next`）。票面 `payable_today`、`owed`、
+  `station_balance`、`station_available` 写明当天能领多少与站里余额；下一张票回读剩余站款。
+- `claim-deposit-ticket` 付当天额，`top-up-station-float` 补款，`settle-deposit-ticket`
+  凭原票付足欠额。每次只记一笔 `claim`/`settle`，重试返回 `already_claimed` /
+  `already_settled` 且不重复付款；同一幂等键的重放同样不重复付款。
+- `read-station-float`、`show-disposal-slip`、`show-deposit-ticket`、
+  `browse-deposit-tickets` 为只读查询。任何写入都受站款上限约束，不会透支。

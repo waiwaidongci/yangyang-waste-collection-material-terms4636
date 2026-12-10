@@ -92,8 +92,25 @@ def priority(row, region):
     return len(row['phrase']), row['region'] == region, len(row['requires']) + len(row['forbids'])
 
 
+def content_key(entry):
+    """Identity of a rule independent of its publication record."""
+    return (tuple(entry['phrase']), entry['region'], entry['container'], entry['decision'],
+            tuple(entry['requires']), tuple(entry['forbids']))
+
+
+def dedupe(items):
+    """Collapse identically reported rules to their earliest record."""
+    head = {}
+    for entry in items:
+        head.setdefault(content_key(entry), entry)
+    return list(head.values())
+
+
 def evaluate(hits, value):
     known, missing = classify(hits, value)
+    reported = known
+    known = dedupe(known)
+    missing = dedupe(missing)
     selected = []
     rejected = []
     empty_reason = 'unknown_material_term'
@@ -120,8 +137,16 @@ def evaluate(hits, value):
         outcome = CONFIRMED
     else:
         outcome = empty_reason
-    return {'outcome': outcome, 'matches': selected, 'match_ids': [item['id'] for item in selected],
-            'prohibited': rejected, 'conditional': missing, 'normalized_material': ' '.join(value['phrase'])}
+    marked = {item['id'] for item in selected} | {item['id'] for item in rejected}
+    collapsed = sorted({item['id'] for item in reported} - marked)
+    report = {'outcome': outcome, 'matches': selected, 'match_ids': [item['id'] for item in selected],
+              'prohibited': rejected, 'conditional': missing,
+              'normalized_material': ' '.join(value['phrase'])}
+    if collapsed:
+        # The same district rule reported many times in a row: the head is
+        # marked and the rest stay as references rather than extra matches.
+        report['collapsed_match_ids'] = collapsed
+    return report
 
 
 def cross_district(db, data):

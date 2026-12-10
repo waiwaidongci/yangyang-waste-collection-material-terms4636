@@ -1,5 +1,5 @@
 """Wire publication, operator review and online evidence retrieval."""
-from . import decisions, journal, postings, semantics, withdrawals
+from . import decisions, deposits, journal, postings, semantics, withdrawals
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     postings.setup(db)
     withdrawals.setup(db)
     decisions.setup(db)
+    deposits.setup(db)
 
 
 def publish(db, data):
@@ -39,6 +40,19 @@ ACTIONS = {
     'observation-review-queue': decisions.review_queue,
     'preview-withdrawal-impact': withdrawals.impact,
     'explain-retrieval': postings.explain_retrieval,
+    'register-disposal-slip': deposits.register_slip,
+    'issue-deposit-ticket': deposits.issue_ticket,
+    'claim-deposit-ticket': deposits.claim,
+    'top-up-station-float': deposits.top_up,
+    'settle-deposit-ticket': deposits.settle,
+    'read-station-float': deposits.read_station,
+    'show-disposal-slip': deposits.show_slip,
+    'show-deposit-ticket': deposits.show_ticket,
+    'next-disposal-slip': deposits.next_slip,
+    'browse-deposit-tickets': deposits.browse_tickets,
 }
 
-REPLAY_ACTIONS = set()
+REPLAY_ACTIONS = {
+    'register-disposal-slip', 'issue-deposit-ticket', 'claim-deposit-ticket',
+    'top-up-station-float', 'settle-deposit-ticket',
+}

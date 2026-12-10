@@ -83,3 +83,63 @@ Content-Type: application/json
     "laminated"
   ]
 }
+
+###
+
+# 退押票：登记投放单（拆退罐和盖），首户今天搬走
+POST {{base}}/v1/actions/register-disposal-slip
+Content-Type: application/json
+
+{
+  "slip": "h1-slip",
+  "household": "h1",
+  "region": "east-quay",
+  "material": "tin lid",
+  "composition": "split",
+  "departing": true
+}
+
+###
+
+# 开票：先退罐，票面写明当天可领与欠额
+POST {{base}}/v1/actions/issue-deposit-ticket
+Content-Type: application/json
+
+{
+  "ticket": "h1-can",
+  "slip": "h1-slip",
+  "returns": ["can"]
+}
+
+###
+
+# 领取当天额；重试同一 Idempotency-Key 不会重复付款
+POST {{base}}/v1/actions/claim-deposit-ticket
+Content-Type: application/json
+Idempotency-Key: h1-can-claim
+
+{
+  "ticket": "h1-can"
+}
+
+###
+
+# 补站款
+POST {{base}}/v1/actions/top-up-station-float
+Content-Type: application/json
+
+{
+  "topup": "morning-topup",
+  "region": "east-quay",
+  "amount": 4
+}
+
+###
+
+# 凭原票补足欠额
+POST {{base}}/v1/actions/settle-deposit-ticket
+Content-Type: application/json
+
+{
+  "ticket": "h2-can"
+}

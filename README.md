@@ -10,6 +10,7 @@ python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
 python3 -m service --db state/demo.sqlite3 audit
+python3 -m service --db state/demo.sqlite3 demo --scenario fixtures/deposit-tickets.json
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
 python3 -m service --db state/live.sqlite3 serve
@@ -47,9 +48,12 @@ service/             业务服务包
     postings.py        Build structured posting keys incrementally from admitted evidence mutations.
     semantics.py       Match collection dialects against explicit municipal discard rules.
     withdrawals.py     Maintain corrective incident overlays separately from immutable releases.
+    deposits.py        Issue deposit refund tickets and settle them against the station float.
     workflow.py        Wire publication, operator review and online evidence retrieval.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
+  demo.json          既有咨询流程的分步演示
+  deposit-tickets.json  退押票流程的分步演示
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建

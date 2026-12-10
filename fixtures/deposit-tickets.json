@@ -1,0 +1,303 @@
+[
+  {
+    "action": "stage-collection-vocabulary",
+    "data": {
+      "packet": "tin-folio",
+      "source": "East Quay tin notices",
+      "entries": [
+        {
+          "id": "tin-00",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 0"
+        },
+        {
+          "id": "tin-01",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 1"
+        },
+        {
+          "id": "tin-02",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 2"
+        },
+        {
+          "id": "tin-03",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 3"
+        },
+        {
+          "id": "tin-04",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 4"
+        },
+        {
+          "id": "tin-05",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 5"
+        },
+        {
+          "id": "tin-06",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 6"
+        },
+        {
+          "id": "tin-07",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 7"
+        },
+        {
+          "id": "tin-08",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 8"
+        },
+        {
+          "id": "tin-09",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 9"
+        },
+        {
+          "id": "tin-10",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 10"
+        },
+        {
+          "id": "tin-11",
+          "region": "east-quay",
+          "phrase": "tin lid",
+          "container": "hard-plastics",
+          "decision": "accept",
+          "notice": "East Quay tin notice 11"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 12,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "publish-collection-vocabulary",
+    "data": {
+      "packet": "tin-folio",
+      "expected_version": 0
+    },
+    "expect": {
+      "version": 1,
+      "record_count": 12
+    }
+  },
+  {
+    "action": "find-disposal-container",
+    "data": {
+      "material": "tin lid",
+      "region": "east-quay",
+      "conditions": []
+    },
+    "expect": {
+      "outcome": "container_accepted",
+      "match_ids": [
+        "tin-00"
+      ]
+    }
+  },
+  {
+    "action": "register-disposal-slip",
+    "data": {
+      "slip": "h1-slip",
+      "household": "h1",
+      "region": "east-quay",
+      "material": "tin lid",
+      "composition": "split",
+      "departing": true
+    },
+    "expect": {
+      "pieces": [
+        "can",
+        "lid"
+      ],
+      "remaining": [
+        "can",
+        "lid"
+      ],
+      "created": true
+    }
+  },
+  {
+    "action": "register-disposal-slip",
+    "data": {
+      "slip": "h2-slip",
+      "household": "h2",
+      "region": "east-quay",
+      "material": "tin lid",
+      "composition": "split"
+    },
+    "expect": {
+      "register_order": 2,
+      "created": true
+    }
+  },
+  {
+    "action": "read-station-float",
+    "data": {
+      "region": "east-quay"
+    },
+    "expect": {
+      "balance": 2,
+      "available": 2
+    }
+  },
+  {
+    "action": "issue-deposit-ticket",
+    "data": {
+      "ticket": "h1-can",
+      "slip": "h1-slip",
+      "returns": [
+        "can"
+      ]
+    },
+    "expect": {
+      "entitlement": 2,
+      "payable_today": 2,
+      "owed": 0,
+      "policy": "guarantee_first"
+    }
+  },
+  {
+    "action": "claim-deposit-ticket",
+    "data": {
+      "ticket": "h1-can"
+    },
+    "expect": {
+      "paid": 2,
+      "already_claimed": false,
+      "station_balance": 0
+    }
+  },
+  {
+    "action": "issue-deposit-ticket",
+    "data": {
+      "ticket": "h2-can",
+      "slip": "h2-slip",
+      "returns": [
+        "can"
+      ]
+    },
+    "expect": {
+      "payable_today": 0,
+      "owed": 2,
+      "policy": "reserve_next",
+      "station_available": 0
+    }
+  },
+  {
+    "action": "claim-deposit-ticket",
+    "data": {
+      "ticket": "h2-can"
+    },
+    "expect": {
+      "paid": 0,
+      "owed": 2,
+      "already_claimed": false
+    }
+  },
+  {
+    "action": "settle-deposit-ticket",
+    "data": {
+      "ticket": "h2-can"
+    },
+    "error": 409
+  },
+  {
+    "action": "top-up-station-float",
+    "data": {
+      "topup": "morning-topup",
+      "region": "east-quay",
+      "amount": 2
+    },
+    "expect": {
+      "station_balance": 2,
+      "created": true
+    }
+  },
+  {
+    "action": "settle-deposit-ticket",
+    "data": {
+      "ticket": "h2-can"
+    },
+    "expect": {
+      "paid": 2,
+      "owed_remaining": 0,
+      "settled": true,
+      "already_settled": false
+    }
+  },
+  {
+    "action": "settle-deposit-ticket",
+    "data": {
+      "ticket": "h2-can"
+    },
+    "expect": {
+      "paid": 0,
+      "already_settled": true,
+      "station_balance": 0
+    }
+  },
+  {
+    "action": "issue-deposit-ticket",
+    "data": {
+      "ticket": "h1-lid",
+      "slip": "h1-slip",
+      "returns": [
+        "lid"
+      ]
+    },
+    "expect": {
+      "entitlement": 2,
+      "payable_today": 0,
+      "owed": 2
+    }
+  },
+  {
+    "action": "show-disposal-slip",
+    "data": {
+      "slip": "h1-slip"
+    },
+    "expect": {
+      "status": "complete",
+      "remaining": []
+    }
+  }
+]
